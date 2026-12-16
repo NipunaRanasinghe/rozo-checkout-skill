@@ -56085,7 +56085,9 @@ function classifyStatus({
   const confirmed = Boolean(source.confirmedAt);
   const signal = receiptSignal(source);
   const receipt = signal.receipt;
-  const moneyDetected = hasTx || confirmed || signal.money;
+  const mismatch = payment?.amountMismatch ?? null;
+  const unsettled = Boolean(mismatch || payment?.paymentHold);
+  const moneyDetected = hasTx || confirmed || signal.money || unsettled;
   const routerStatus = routerState?.status ?? null;
   const mk = (state, detail, opts = {}) => ({
     state,
@@ -56126,6 +56128,22 @@ function classifyStatus({
     return mk(
       "paying_coinbase",
       "The funder wallet paid, but Coinbase has not shown the capture yet. Keep polling; do not pay again."
+    );
+  }
+  if (unsettled && ["payment_unpaid", "payment_expired"].includes(payment?.status)) {
+    const unit = mismatch?.currency ?? "";
+    const tail = "The money is not lost. The ROZO team handles it, usually within 24 hours. Do not pay again and do not create a new order for this bill.";
+    if (mismatch?.direction === "underpay") {
+      return mk(
+        "underpaid",
+        `Received ${mismatch.receivedAmount} of ${mismatch.expectedAmount} ${unit}. ${tail}`,
+        { escalate: true }
+      );
+    }
+    return mk(
+      "stuck_after_payment",
+      mismatch ? `Received ${mismatch.receivedAmount}, more than the ${mismatch.expectedAmount} ${unit} expected. ${tail}` : `A payment arrived and could not complete the order automatically. ${tail}`,
+      { escalate: true }
     );
   }
   const nativeAccepted = isNativeSource(source.chainId, source.tokenSymbol) && NATIVE_PROGRESS_STATUSES.has(payment?.status);
