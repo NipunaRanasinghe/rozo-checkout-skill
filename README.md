@@ -150,7 +150,7 @@ already hold and pay from wherever it already lives.
 
 ## Use it from your agent
 
-Install it as a skill, or just run the CLI:
+Install it as a skill or run the CLI. For OpenClaw, replace `<reviewed-version>` with the exact published version you checked in the [ClawHub security audit](https://clawhub.ai/shawnmuggle/skills/rozo-checkout/security-audit).
 
 ```text
 # Claude Code
@@ -158,7 +158,7 @@ Install it as a skill, or just run the CLI:
 /plugin install rozo-checkout@rozo
 
 # OpenClaw / ClawHub
-clawhub install rozo-checkout
+clawhub install @shawnmuggle/rozo-checkout --version <reviewed-version>
 
 # Quote only: stop after reporting the quote.
 # For a separately authorized payment, review the exact order terms before confirming.
@@ -166,8 +166,7 @@ node scripts/dist/cli.js quote <coinbase-link>
 node scripts/dist/cli.js pay <coinbase-link> --with usdt-solana
 ```
 
-The payload is the same everywhere: the one-liner above, or point the agent at
-[llms.txt](llms.txt). Agents and scripts should always pass `--with` — the
+GitHub, npm and ClawHub can carry different releases. Check the installed version before using a feature described in [llms.txt](llms.txt). Agents and scripts should always pass `--with` — the
 picker only appears on a terminal, and there is deliberately no default coin. **Paying from your own wallet never needs a key.** Only
 the optional `--send` flag signs locally: on Solana it uses the
 `~/.config/solana/id.json` that `solana-keygen` already created, and on EVM an
@@ -451,18 +450,20 @@ Stellar and Lightning are Mode A only.
 
 ## Gift cards (beta, by invitation)
 
+These examples require a reviewed GitHub checkout that includes the `gift` command. The 0.1.38 and 0.1.39 distribution bundles do not include it.
+
 Not publicly available yet: only invited buyers can use it, and until the
 service is switched on the commands answer `GIFT_NOT_AVAILABLE`. Which cards
 are offered, whether they are in stock and what they cost come from the service
 for each order.
 
 ```bash
-npx @rozoai/checkout gift login            # paste the gb_live_… credential from the gift web page (hidden input)
-npx @rozoai/checkout gift search --query netflix --country US
-npx @rozoai/checkout gift product netflix-usa
-npx @rozoai/checkout gift quote --product netflix-usa --package 'netflix-usa<&>30' --chain 8453 --token USDC
-npx @rozoai/checkout gift buy --quote <quote_id>
-npx @rozoai/checkout gift status <order_id>
+node scripts/dist/cli.js gift login            # paste the gb_live_… credential from the gift web page (hidden input)
+node scripts/dist/cli.js gift search --query netflix --country US
+node scripts/dist/cli.js gift product netflix-usa
+node scripts/dist/cli.js gift quote --product netflix-usa --package 'netflix-usa<&>30' --chain 8453 --token USDC
+node scripts/dist/cli.js gift buy --quote <quote_id>
+node scripts/dist/cli.js gift status <order_id>
 ```
 
 - Review the quote (face value, supplier amount, service fee, total, payment
