@@ -11,11 +11,9 @@ from your wallet or exchange.
   Polygon or Arbitrum, or with USDC on Base or Stellar.
 - **Native coins.** Choose ETH, BNB, POL, SOL or BTC over Lightning when offered
   in your quote.
-- **Scriptable.** OpenRouter's crypto credits API (`POST /api/v1/credits/coinbase`)
-  now returns `410 Gone`, so top-ups can no longer be automated there. Once you
-  have the payment link, paying it is one command an agent or a cron job can
-  run: without a terminal it stops for confirmation, so an unattended caller
-  reviews the quote and then passes `--yes`.
+- **Pay by link.** Paste your OpenRouter Coinbase payment link to get a quote.
+  Review it before confirming. ROZO then creates a one-time payment order.
+  Non-interactive callers must review the quote before passing `--yes`.
 
 It is not only for OpenRouter: Venice AI, Porkbun, Unstoppable Domains and
 other services in the ROZO directory are paid the same way. The
@@ -38,8 +36,7 @@ Before you pay, know two things:
   CLI); the bridge and network fee is added to the deposit amount, which is
   shown in the order summary before the deposit address is released. Send
   exactly that amount, nothing more is charged.
-- **Crypto payments to OpenRouter are never refundable.** That is OpenRouter's
-  policy, not ours; check the credit amount before you send.
+- For credit refunds, see [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
 
 ```bash
 node scripts/dist/cli.js pay <coinbase-link>
@@ -110,7 +107,7 @@ The bundled CLI accepts USDC/USDT on Solana, Ethereum, BNB Chain, Polygon and Ar
 
 Other Checkout routes:
 - BTC on-chain (Beta): https://checkout.rozo.ai/btc-onchain
-- TRON USDT or TRX (Beta): https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
+- TRON USDT or TRX: https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
 - TON USDT: https://checkout.rozo.ai/ton. MCP can create orders when the quote offers TON. Gram (TON/Toncoin) is web-only when offered.
 - Arc USDC: https://checkout.rozo.ai/arc
 - Celo USDC or USDT (Beta): https://checkout.rozo.ai/celo

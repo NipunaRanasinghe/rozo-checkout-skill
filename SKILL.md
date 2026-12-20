@@ -106,7 +106,7 @@ The bundled CLI accepts USDC/USDT on Solana, Ethereum, BNB Chain, Polygon and Ar
 
 Other Checkout routes:
 - BTC on-chain (Beta): https://checkout.rozo.ai/btc-onchain
-- TRON USDT or TRX (Beta): https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
+- TRON USDT or TRX: https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
 - TON USDT: https://checkout.rozo.ai/ton. MCP can create orders when the quote offers TON. Gram (TON/Toncoin) is web-only when offered.
 - Arc USDC: https://checkout.rozo.ai/arc
 - Celo USDC or USDT (Beta): https://checkout.rozo.ai/celo
@@ -288,9 +288,11 @@ working), `RATE_LIMITED`, `GIFT_NOT_AVAILABLE`.
 
 ## OpenRouter top-up — when there is no link yet
 
-OpenRouter has no public API for creating crypto credit checkouts (the old
-`POST /api/v1/credits/coinbase` returns HTTP 410 Gone). The link can only be
-created inside the user's own logged-in OpenRouter session. Two ways to get it:
+With a Coinbase payment link or payment session from OpenRouter, quote it
+and verify the invoice below. After confirmation, create a ROZO payment order.
+For credit refunds, refer the user to [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
+
+If the user needs a link, use one of these paths:
 
 ### Default — the user creates it (works everywhere)
 
