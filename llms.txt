@@ -5,7 +5,7 @@
 > /payment-sessions/paymentSession_*) with BTC over Lightning, USDT/USDC on Solana,
 > BNB Chain, Ethereum, Polygon or Arbitrum, USDC on Base or Stellar, or a native coin
 > (ETH on Ethereum, Base or Arbitrum, BNB, SOL, POL). No Coinbase account, public HTTP
-> endpoints, no API key. Crypto payments to OpenRouter are never refundable.
+> endpoints, no API key. For credit refunds, see [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
 > The payer funds a one-time deposit address; a bridge and a funder wallet settle the
 > Coinbase link automatically. No discount: you pay the invoice amount plus a Rozo
 > service fee stated in the quote (1% today), and the deposit normally carries a
@@ -118,7 +118,7 @@ The bundled CLI accepts USDC/USDT on Solana, Ethereum, BNB Chain, Polygon and Ar
 
 Other Checkout routes:
 - BTC on-chain (Beta): https://checkout.rozo.ai/btc-onchain
-- TRON USDT or TRX (Beta): https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
+- TRON USDT or TRX: https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
 - TON USDT: https://checkout.rozo.ai/ton. MCP can create orders when the quote offers TON. Gram (TON/Toncoin) is web-only when offered.
 - Arc USDC: https://checkout.rozo.ai/arc
 - Celo USDC or USDT (Beta): https://checkout.rozo.ai/celo

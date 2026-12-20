@@ -3,14 +3,14 @@ name: rozo-checkout
 description: >
   Quote my OpenRouter link in USDT on BNB Chain or Solana and wait for my confirmation.
   OpenClaw quick start: https://checkout.rozo.ai/openclaw?utm_source=clawhub&utm_medium=skill_listing&utm_campaign=openclaw
-  Install with clawhub install @shawnmuggle/rozo-checkout --version 0.1.38.
+  Install with clawhub install @shawnmuggle/rozo-checkout --version 0.1.39.
   Pay Coinbase links and sessions or Bitrefill invoices with supported stablecoins,
   native coins, BTC Lightning or quote-gated shielded ZEC (Beta, external wallet).
   Optional wallet signing and prepaid x402 payments can spend funds.
   Selecting OpenClaw attribution links payments using a persistent install ID.
   Credential-derived attribution requires separate explicit consent.
 metadata:
-  version: 0.1.38
+  version: 0.1.39
 
   # Declared capabilities — what this skill can actually do, so reviewers and
   # scanners do not have to reverse-engineer it from the bundle.
@@ -65,10 +65,10 @@ metadata:
 
 [OpenClaw quick start](https://checkout.rozo.ai/openclaw?utm_source=clawhub&utm_medium=skill_listing&utm_campaign=openclaw)
 
-Open the [ClawHub security audit](https://clawhub.ai/shawnmuggle/skills/rozo-checkout/security-audit) and select the published version you reviewed. Install that exact version in your OpenClaw workspace, as shown for v0.1.38 below.
+Open the [ClawHub security audit](https://clawhub.ai/shawnmuggle/skills/rozo-checkout/security-audit) and select the published version you reviewed. Install that exact version in your OpenClaw workspace, as shown for v0.1.39 below.
 
 ```bash
-clawhub install @shawnmuggle/rozo-checkout --version 0.1.38
+clawhub install @shawnmuggle/rozo-checkout --version 0.1.39
 ```
 
 Paste a fresh OpenRouter crypto payment link into this prompt:
@@ -104,7 +104,7 @@ The bundled CLI accepts USDC/USDT on Solana, Ethereum, BNB Chain, Polygon and Ar
 
 Other Checkout routes:
 - BTC on-chain (Beta): https://checkout.rozo.ai/btc-onchain
-- TRON USDT or TRX (Beta): https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
+- TRON USDT or TRX: https://checkout.rozo.ai/tron. MCP can create orders when the quote offers TRON.
 - TON USDT: https://checkout.rozo.ai/ton. MCP can create orders when the quote offers TON. Gram (TON/Toncoin) is web-only when offered.
 - Arc USDC: https://checkout.rozo.ai/arc
 - Celo USDC or USDT (Beta): https://checkout.rozo.ai/celo
@@ -239,9 +239,13 @@ Router errors to relay as-is: `BITREFILL_DISABLED`, `INVALID_ADDRESS`,
 
 ## OpenRouter top-up — when there is no link yet
 
-OpenRouter has no public API for creating crypto credit checkouts (the old
-`POST /api/v1/credits/coinbase` returns HTTP 410 Gone). The link can only be
-created inside the user's own logged-in OpenRouter session. Two ways to get it:
+With a Coinbase payment link or payment session from OpenRouter, quote it
+and verify the invoice below. Stop there for a quote-only request. If asked
+to pay, prepare or reuse an unpaid ROZO order. Follow the spending authorization
+rules before confirming deposit instructions or sending funds.
+For credit refunds, refer the user to [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
+
+If the user needs a link, use one of these paths:
 
 ### Default — the user creates it (works everywhere)
 
