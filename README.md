@@ -12,8 +12,9 @@ from your wallet or exchange.
 - **Native coins.** Choose ETH, BNB, POL, SOL or BTC over Lightning when offered
   in your quote.
 - **Pay by link.** Paste your OpenRouter Coinbase payment link to get a quote.
-  Review it before confirming. ROZO then creates a one-time payment order.
-  Non-interactive callers must review the quote before passing `--yes`.
+  `quote` only previews the invoice. When you choose to pay, `pay` prepares
+  or reuses an unpaid order. Review the final terms before confirming to
+  reveal deposit instructions. Only use `--yes` with payment authorization.
 
 It is not only for OpenRouter: Venice AI, Porkbun, Unstoppable Domains and
 other services in the ROZO directory are paid the same way. The
