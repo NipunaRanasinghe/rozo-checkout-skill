@@ -30,3 +30,14 @@ test('standalone send and confirm switches preserve negative values and simulati
   assert.throws(() => parseArgs(['--send=off']), { code: 'BAD_VALUE' });
   assert.throws(() => parseArgs(['--url', 'fixture', '--confirm', 'typo']), { code: 'BAD_VALUE' });
 });
+
+test('approval needs reviewed terms and ambiguous flags fail closed', () => {
+  const pay = ['pay', 'pl_01ABC', '--with', 'usdc-base'];
+  const plan = 'plan_' + 'a'.repeat(43);
+  for (const args of [['--yes'], ['-y'], ['--yes', '--confirm-plan', 'bad'], ['--yes=false', '-y', '--confirm-plan', plan], ['--send=false', '--send']]) {
+    assert.throws(() => parseCliArgs([...pay, ...args]), { code: 'BAD_VALUE' });
+  }
+  assert.equal(parseCliArgs([...pay, '--yes', '--confirm-plan', plan]).confirmPlan, plan);
+  assert.throws(() => parseArgs(['--confirm']), { code: 'BAD_VALUE' });
+  assert.throws(() => parseArgs(['--confirm=false', '--confirm', '--confirm-plan', plan]), { code: 'BAD_VALUE' });
+});

@@ -123,7 +123,7 @@ export async function preflight({
     throw new SkillError(
       'NOT_CONFIRMED',
       'This order has never been confirmed. Run `create-order.js --url <link> --chain <id> ' +
-        '--token <SYM> --confirm` first, show the user the deposit block it prints, and get an ' +
+        '--token <SYM>` first. Review the preview and use --confirm --confirm-plan <planId> after an ' +
         'explicit yes before sending.',
     );
   }
@@ -163,7 +163,7 @@ export async function preflight({
     throw new SkillError(
       'CONFIRMATION_STALE',
       'The live deposit instructions differ from the ones that were confirmed. Re-run ' +
-        'create-order.js --confirm, show the user the new details, and get a fresh yes.',
+        'create-order.js, review the new details and get a fresh yes before --confirm --confirm-plan <planId>.',
     );
   }
 

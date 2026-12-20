@@ -341,7 +341,7 @@ async function main(argv) {
         ? 'Confirmation recorded. The send scripts will verify it against the live deposit data.'
         : 'BINDING CONFIRMATION POINT. Present the Bitrefill invoice id, the USDC amount Bitrefill receives, ' +
           'the coin and exact amount to send, the masked deposit address and the expiry, and get an explicit yes. ' +
-          'Then re-run with --confirm to release the full deposit details.',
+          'Then re-run with --confirm --confirm-plan <planId> to release the full deposit details.',
       warnings: [
         'Wrong token, wrong network, or wrong amount is usually unrecoverable.',
         memoRequirement,
@@ -355,7 +355,7 @@ async function main(argv) {
           modeA: 'Give the user the `deposit` block, then poll: rozo-checkout status <rozoPaymentId>',
           modeB: family === 'evm' || family === 'solana' ? 'rozo-checkout pay … --send' : 'not available for this chain — pay from a wallet (Mode A)',
         }
-      : { confirm: 'Re-run this exact command with --confirm once the user has said yes.' },
+      : { confirm: 'Re-run this exact command with --confirm --confirm-plan <planId> once the user has said yes.' },
   });
 }
 
