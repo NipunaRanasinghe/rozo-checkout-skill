@@ -3,7 +3,7 @@ name: rozo-checkout
 description: >
   Quote my OpenRouter link in USDT on BNB Chain or Solana and wait for my confirmation.
   OpenClaw quick start: https://checkout.rozo.ai/openclaw?utm_source=clawhub&utm_medium=skill_listing&utm_campaign=openclaw
-  Install with clawhub install @shawnmuggle/rozo-checkout --version 0.1.38.
+  Install the exact published version you reviewed on ClawHub.
   Pay Coinbase links and sessions or Bitrefill invoices with supported stablecoins,
   native coins, BTC Lightning or quote-gated shielded ZEC (Beta, external wallet).
   Optional wallet signing and prepaid x402 payments can spend funds.
@@ -67,10 +67,10 @@ metadata:
 
 [OpenClaw quick start](https://checkout.rozo.ai/openclaw?utm_source=clawhub&utm_medium=skill_listing&utm_campaign=openclaw)
 
-Open the [ClawHub security audit](https://clawhub.ai/shawnmuggle/skills/rozo-checkout/security-audit) and select the published version you reviewed. Install that exact version in your OpenClaw workspace, as shown for v0.1.38 below.
+Open the [ClawHub security audit](https://clawhub.ai/shawnmuggle/skills/rozo-checkout/security-audit) and select the published version you reviewed. Replace `<reviewed-version>` below with that version number.
 
-```bash
-clawhub install @shawnmuggle/rozo-checkout --version 0.1.38
+```text
+clawhub install @shawnmuggle/rozo-checkout --version <reviewed-version>
 ```
 
 Paste a fresh OpenRouter crypto payment link into this prompt:
@@ -240,6 +240,8 @@ Router errors to relay as-is: `BITREFILL_DISABLED`, `INVALID_ADDRESS`,
 `RETRY_LATER` (503: nothing was created, retry later).
 
 ## Gift cards (beta, by invitation)
+
+These examples require a reviewed GitHub checkout that includes the `gift` command. The 0.1.38 and 0.1.39 distribution bundles do not include it.
 
 Not publicly available. Only invited buyers can use it, and until the service
 is switched on every gift command fails with `GIFT_NOT_AVAILABLE`. The products
