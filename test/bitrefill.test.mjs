@@ -171,7 +171,7 @@ test('create flow: posts the bitrefill contract, withholds deposit, records prov
       assert.equal(st.provider, 'bitrefill');
       assert.equal(st.bitrefill.address, ADDR);
 
-      const conf = await capture(() => runBitrefill([...ARGS, '--confirm']));
+      const conf = await capture(() => runBitrefill([...ARGS, '--confirm', '--confirm-plan', payload.confirmation.planId]));
       assert.equal(conf.exitCode, 0);
       assert.equal(conf.payload.deposit.receiverMemo, 'rozo-9921');
       assert.ok(readState(ID).confirmation);
@@ -188,7 +188,7 @@ test('create flow: router echo mismatch aborts before any deposit is shown', asy
       [`/payments/${ID}`, () => json(readFixture('payment-bitrefill-unpaid-stellar.json'))],
     ],
     async (calls) => {
-      const { payload, exitCode } = await capture(() => runBitrefill([...ARGS, '--confirm']));
+      const { payload, exitCode } = await capture(() => runBitrefill([...ARGS, '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
       assert.notEqual(exitCode, 0);
       assert.equal(payload.error.code, 'BITREFILL_ECHO_MISMATCH');
       assert.equal(payload.deposit, undefined);
@@ -382,7 +382,7 @@ test('create flow: missing live destination address aborts (fresh and DUPLICATE 
     () => json({ ok: false, error: 'DUPLICATE_INVOICE', message: 'exists', rozoPaymentId: ID }, 409),
   ]) {
     await withEnv([['/create-invoice', create], [`/payments/${ID}`, () => json(live)]], async () => {
-      const { payload } = await capture(() => runBitrefill([...ARGS, '--confirm']));
+      const { payload } = await capture(() => runBitrefill([...ARGS, '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
       assert.equal(payload.error.code, 'BITREFILL_ECHO_MISMATCH');
       assert.equal(payload.deposit, undefined);
       assert.equal(readState(ID), null);

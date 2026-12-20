@@ -15,7 +15,7 @@
 import { getJson, postJson } from './http.mjs';
 import { SkillError } from './output.mjs';
 import { normalizeUtmSource } from './utm.mjs';
-import { attributionIdentity, attributionDisabled, getOrCreateInstallId, isValidInstallId } from './identity.mjs';
+import { attributionIdentity, getOrCreateInstallId, isValidInstallId } from './identity.mjs';
 import { PKG_VERSION } from './version.mjs';
 
 export const MPP_BASE =
@@ -46,14 +46,14 @@ export const ATTRIBUTION_CLIENT = `rozo-checkout-skill/${PKG_VERSION}`;
  * (the --utm-source flag) wins over ROZO_CHECKOUT_UTM_SOURCE; an invalid or
  * empty value omits the key rather than falling back or failing.
  *
- * It also carries the anonymous `install_id` and, with separate explicit consent and a locally available
- * OpenRouter key, its salted `account_hash` (identity.mjs).
+ * With explicit consent it carries the pseudonymous `install_id` and, with separate explicit consent and a locally available
+ * OpenRouter key, its prefixed `account_hash` (identity.mjs).
  * ROZO_CHECKOUT_ANON_ID=off omits both.
  */
 export function buildAttribution({ utmSource, identity } = {}) {
   const raw = utmSource !== undefined ? utmSource : process.env.ROZO_CHECKOUT_UTM_SOURCE;
   const utm_source = normalizeUtmSource(raw);
-  const ids = identity ?? attributionIdentity(process.env, utm_source);
+  const ids = identity ?? attributionIdentity(process.env);
   return {
     client: ATTRIBUTION_CLIENT,
     ...(utm_source ? { utm_source } : {}),
@@ -75,7 +75,7 @@ export const INTENTS_BASE =
 export function buildOpenClawQuoteAttribution({ utmSource, env = process.env, installId = getOrCreateInstallId } = {}) {
   const source = normalizeUtmSource(utmSource !== undefined ? utmSource : env.ROZO_CHECKOUT_UTM_SOURCE);
   if (source !== 'openclaw' && source !== 'openclaw-first-touch') return undefined;
-  if (attributionDisabled(env)) return undefined;
+  if (env.ROZO_CHECKOUT_ANON_ID !== 'on') return undefined;
   try {
     const id = installId();
     return isValidInstallId(id) ? { utm_source: source, install_id: id } : undefined;

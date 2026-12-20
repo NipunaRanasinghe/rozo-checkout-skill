@@ -238,6 +238,7 @@ const BOOLEAN_FLAGS = new Set([
 
 /** Flags that take a value. */
 const VALUE_FLAGS = new Set([
+  'confirm-plan',
   'with',
   'from',
   'chain',
@@ -304,6 +305,9 @@ export function parseCliArgs(argv) {
         value = key.slice(eq + 1);
         key = key.slice(0, eq);
       }
+      if (['yes', 'send', 'dry-run', 'confirm-plan'].includes(key) && Object.hasOwn(flags, key)) {
+        throw new CliError('BAD_VALUE', 'Duplicate authorization option.');
+      }
       if (BOOLEAN_FLAGS.has(key)) {
         const flag = booleanFlag(argv, i, CliError);
         flags[key] = flag.enabled;
@@ -325,6 +329,7 @@ export function parseCliArgs(argv) {
     } else if (a.startsWith('-') && a.length > 1) {
       const short = { h: 'help', v: 'version', y: 'yes', j: 'json' }[a.slice(1)];
       if (!short) throw new CliError('UNKNOWN_FLAG', `Unknown option ${a}.`);
+      if (short === 'yes' && Object.hasOwn(flags, short)) throw new CliError('BAD_VALUE', 'Duplicate approval.');
       flags[short] = true;
     } else {
       positional.push(a);
@@ -347,6 +352,12 @@ export function parseCliArgs(argv) {
   const target = positional[1];
   const json = Boolean(flags.json);
 
+  const confirmPlan = flags['confirm-plan'];
+  if (flags.yes || confirmPlan !== undefined) {
+    if (!['pay', 'resume'].includes(command) || !flags.yes || !/^plan_[A-Za-z0-9_-]{43}$/.test(confirmPlan ?? '')) {
+      throw new CliError('BAD_VALUE', 'Preview without --yes first. After approval use --yes --confirm-plan <reviewed plan ID>.');
+    }
+  }
   if (flags.find !== undefined && command !== 'merchants') {
     throw new CliError('BAD_VALUE', '--find only applies to the merchants command.');
   }
@@ -407,7 +418,7 @@ export function parseCliArgs(argv) {
         'resume takes the order id (rozoPaymentId, a UUID) that pay printed, not a payment link.',
       );
     }
-    return { command, target, json, yes: flags.yes === true };
+    return { command, target, json, yes: flags.yes === true, ...(confirmPlan ? { confirmPlan } : {}) };
   }
 
   if (command === 'status') {
@@ -545,6 +556,7 @@ export function parseCliArgs(argv) {
     shielded,
     send: flags.send === true,
     yes: flags.yes === true,
+    ...(confirmPlan ? { confirmPlan } : {}),
     dryRun: flags['dry-run'] === true,
     watch: flags['no-watch'] !== true,
     timeout,
@@ -624,7 +636,7 @@ OPTIONS
                   prompted, never passed as a flag).
   --env-file <p>  with --send: read hot-wallet settings from this file instead
                   of ./.env. Only ROZO_CHECKOUT_* keys are read from it.
-  --yes, -y       skip the interactive confirmation (required when not a TTY)
+  --yes, -y       requires --confirm-plan <id> from an approved preview
   --dry-run       with --send, show what would be signed and sign nothing
   --json, -j      machine-readable output
   --no-watch      stop after showing the deposit instructions
@@ -670,7 +682,7 @@ RESUME
   resume picks up an order you created earlier and did not pay yet. It reads
   the order (nothing is created or sent), and if it is still unpaid and has
   enough time left it prints the hosted payment page and, after you confirm
-  (or with --yes), the exact deposit instructions again. A paid order is
+  (or with --yes --confirm-plan <id>), the exact deposit instructions again. A paid order is
   reported as paid (exit 0); an expired one says so and how to start over.
 
 MERCHANTS
@@ -684,11 +696,12 @@ MERCHANTS
   a crypto payment link: paste the link into quote to check.
 
 PRIVACY
-  Each order carries an anonymous install id: a random UUID created on first
-  run and stored in ~/.rozo-checkout/prefs.json. If OPENROUTER_API_KEY is set,
-  a one-way salted sha256 hash of it is sent too; the key itself is never
-  sent, logged or stored. Delete prefs.json
-  to reset the id; set ROZO_CHECKOUT_ANON_ID=off to send neither.
+  Orders include a client label and optional channel. Only ROZO_CHECKOUT_ANON_ID=on
+  adds a persistent random UUID (~/.rozo-checkout/prefs.json) to orders and
+  OpenClaw-channel quotes sent to apiserver.mpprouter.dev. Account linking
+  requires ROZO_CHECKOUT_ACCOUNT_ATTRIBUTION=on and OPENROUTER_API_KEY (order
+  hash only). ROZO_CHECKOUT_ANON_ID=off disables both. Outcome reports are
+  separate, off by default. ROZO_CHECKOUT_NO_REPORT=1 disables them.
 
 Creating an order moves no money; an unfunded order simply expires. Nothing is
 paid until you confirm, and --send is required before anything is signed.

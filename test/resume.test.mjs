@@ -60,7 +60,7 @@ async function withStubs({ status, payment }, fn) {
 test('CLI parses resume <rozoPaymentId> and rejects a link or nothing', () => {
   assert.ok(COMMANDS.includes('resume'));
   assert.deepEqual(parseCliArgs(['resume', ID]), { command: 'resume', target: ID, json: false, yes: false });
-  assert.deepEqual(parseCliArgs(['resume', ID, '--json', '--yes']), { command: 'resume', target: ID, json: true, yes: true });
+  assert.throws(() => parseCliArgs(['resume', ID, '--json', '--yes']), { code: 'BAD_VALUE' });
   assert.throws(() => parseCliArgs(['resume']), CliError);
   assert.throws(() => parseCliArgs(['resume', 'pl_01TEST']), (e) => e.code === 'BAD_VALUE');
 });
@@ -80,7 +80,7 @@ test('resume happy path: unpaid order re-shows the pay page, address withheld un
     assert.equal(p.display.chain, 'Solana');
     assert.ok(p.display.payToMasked);
 
-    const full = await capture(() => runResume([ID, '--confirm']));
+    const full = await capture(() => runResume([ID, '--confirm', '--confirm-plan', p.planId]));
     assert.equal(full.exitCode, 0);
     assert.equal(full.payload.deposit.receiverAddress, RECEIVER);
     assert.equal(full.payload.deposit.amount, '5.021000');
@@ -101,7 +101,7 @@ test('resume on a paid order says so, exits 0 and never shows the deposit', asyn
   status.routerState = { status: 'paid', paidAt: '2026-10-08T00:05:00Z' };
   status.coinbase.settled = true;
   await withStubs({ status, payment }, async () => {
-    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm']));
+    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
     assert.equal(exitCode, 0);
     assert.equal(payload.resumable, false);
     assert.match(payload.outcome, /^paid/);
@@ -119,7 +119,7 @@ test('resume on an expired unfunded order exits 1 with a clear message', async (
   status.rozoPayment.status = 'payment_expired';
   status.rozoPayment.expiresAt = past;
   await withStubs({ status, payment }, async () => {
-    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm']));
+    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
     assert.equal(exitCode, 1);
     assert.equal(payload.resumable, false);
     assert.equal(payload.outcome, 'expired');
@@ -136,7 +136,7 @@ test('resume refuses when too little time is left, even though still unpaid', as
   payment.expiresAt = soon;
   status.rozoPayment.expiresAt = soon;
   await withStubs({ status, payment }, async () => {
-    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm']));
+    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
     assert.equal(exitCode, 1);
     assert.equal(payload.resumable, false);
     assert.equal(payload.deposit, undefined);
@@ -158,7 +158,7 @@ test('resume re-checks the deadline on the final payment read before releasing i
     throw new Error(`unexpected fetch ${u}`);
   };
   try {
-    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm']));
+    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
     assert.ok(paymentReads >= 2, 'the final read must be a separate fetch');
     assert.equal(exitCode, 1);
     assert.equal(payload.resumable, false);
@@ -184,7 +184,7 @@ test('resume refuses when this machine already recorded a send', async () => {
       amount: '5.021000',
     });
     claimSend(ID, { chainId: '900', tokenSymbol: 'USDT', from: 'x', to: RECEIVER, amountAtomic: '5021000' });
-    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm']));
+    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
     assert.equal(exitCode, 1);
     assert.equal(payload.error.code, 'ALREADY_SENT');
     assert.equal(payload.deposit, undefined);

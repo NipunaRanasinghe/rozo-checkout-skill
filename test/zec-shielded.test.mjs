@@ -278,7 +278,7 @@ test('create: the router gets the beta opt-in and source.shielded; the payer get
       assert.equal(first.payload.display.payToMasked, `${UA.slice(0, 6)}...${UA.slice(-4)}`);
       assert.ok(!JSON.stringify(first.payload).includes(URI), 'the URI is withheld before confirm');
 
-      const conf = await capture(() => runCreateOrder(createArgs('--confirm')));
+      const conf = await capture(() => runCreateOrder(createArgs('--confirm', '--confirm-plan', first.payload.confirmation.planId)));
       assert.equal(conf.exitCode, 0, JSON.stringify(conf.payload));
       const d = conf.payload.deposit;
       assert.equal(d.shielded, true);
@@ -378,7 +378,7 @@ test('create: router refusals surface by code; an offer the quote does not make 
       [`/payments/${ID}`, () => json(bad)],
     ],
     async () => {
-      const { payload, exitCode } = await capture(() => runCreateOrder(createArgs('--confirm')));
+      const { payload, exitCode } = await capture(() => runCreateOrder(createArgs('--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43))));
       assert.equal(exitCode, 1);
       assert.equal(payload.error.code, 'ZEC_PAYMENT_URI_MISMATCH');
       assert.ok(!JSON.stringify(payload).includes('amount=0.009'));
@@ -393,7 +393,7 @@ test('create: router refusals surface by code; an offer the quote does not make 
       [`/payments/${ID}`, () => json(seen)],
     ],
     async () => {
-      const { payload, exitCode } = await capture(() => runCreateOrder(createArgs('--confirm')));
+      const { payload, exitCode } = await capture(() => runCreateOrder(createArgs('--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43))));
       assert.equal(exitCode, 1);
       assert.equal(payload.error.code, 'ORDER_ALREADY_FUNDED');
       assert.equal(payload.moneyDetected, true);

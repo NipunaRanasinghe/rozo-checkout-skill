@@ -1,5 +1,5 @@
 /**
- * Anonymous order attribution (router contract of 2026-10-09).
+ * Opt-in pseudonymous order attribution (router contract of 2026-10-09).
  *
  * Two optional fields ride along in `attribution` on create-invoice:
  *
@@ -73,11 +73,11 @@ function rawApiKey(env) {
  * The identity half of the attribution object: `{ install_id, account_hash? }`,
  * or `{}` when disabled. Never throws.
  */
-export function attributionIdentity(env = process.env, source) {
+export function attributionIdentity(env = process.env) {
   if (attributionDisabled(env)) return {};
   const out = {};
   try {
-    if (env.ROZO_CHECKOUT_ANON_ID === 'on' || source === 'openclaw' || source === 'openclaw-first-touch') {
+    if (env.ROZO_CHECKOUT_ANON_ID === 'on') {
       const id = getOrCreateInstallId();
       if (isValidInstallId(id)) out.install_id = id;
     }

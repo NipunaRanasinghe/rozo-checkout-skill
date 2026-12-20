@@ -834,7 +834,7 @@ test('create + confirm: native order shows the price lock, records it, and confi
       assert.deepEqual(post.body.source, { chainId: '8453', tokenSymbol: 'ETH' });
       assert.equal(readState(ID).quoteExpiresAt, new Date(payment.quoteExpiresAt).toISOString());
 
-      const conf = await capture(() => runCreateOrder([...createArgs(), '--confirm']));
+      const conf = await capture(() => runCreateOrder([...createArgs(), '--confirm', '--confirm-plan', first.payload.confirmation.planId]));
       assert.equal(conf.exitCode, 0, JSON.stringify(conf.payload));
       const d = conf.payload.deposit;
       assert.equal(d.native, true);
@@ -857,7 +857,7 @@ test('create: a native order without a price lock, or past it, is never shown as
       ['/invoice-status', () => json(invoiceStatusBody())],
     ],
     async () => {
-      const { payload, exitCode } = await capture(() => runCreateOrder([...createArgs(), '--confirm']));
+      const { payload, exitCode } = await capture(() => runCreateOrder([...createArgs(), '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
       assert.equal(exitCode, 1);
       assert.equal(payload.error.code, 'EXPIRY_UNPARSABLE');
       assert.equal(payload.deposit, undefined);
@@ -872,7 +872,7 @@ test('create: a native order without a price lock, or past it, is never shown as
       ['/invoice-status', () => json(invoiceStatusBody())],
     ],
     async () => {
-      const { payload, exitCode } = await capture(() => runCreateOrder([...createArgs(), '--confirm']));
+      const { payload, exitCode } = await capture(() => runCreateOrder([...createArgs(), '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
       assert.equal(exitCode, 1);
       assert.equal(payload.error.code, 'QUOTE_EXPIRED');
     },
@@ -889,7 +889,7 @@ test('create: a blacklisted native deposit address is refused', async () => {
       ['/invoice-status', () => json(invoiceStatusBody())],
     ],
     async () => {
-      const { payload, exitCode } = await capture(() => runCreateOrder([...createArgs(), '--confirm']));
+      const { payload, exitCode } = await capture(() => runCreateOrder([...createArgs(), '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]));
       assert.equal(exitCode, 1);
       assert.equal(payload.error.code, 'BLACKLIST_HIT');
     },
@@ -907,7 +907,8 @@ test('preflight (Mode B): price lock, confirmed lock, blacklist and digest all h
       ['/invoice-status', () => json(invoiceStatusBody())],
     ],
     async () => {
-      const conf = await capture(() => runCreateOrder([...createArgs('42161', 'ETH'), '--confirm']));
+      const reviewedPlan = (await capture(() => runCreateOrder(createArgs('42161', 'ETH')))).payload.confirmation.planId;
+      const conf = await capture(() => runCreateOrder([...createArgs('42161', 'ETH'), '--confirm', '--confirm-plan', reviewedPlan]));
       assert.equal(conf.exitCode, 0, JSON.stringify(conf.payload));
 
       const ok = await preflight({ rozoPaymentId: ID, expectFamily: 'evm', senderAddress: FROM, send: true });
@@ -982,7 +983,8 @@ test('resume: the payment countdown is the earliest deadline, not the price lock
   const payment = nativePayment({ quoteExpiresAt: inMin(60) });
   const status = { ok: true, pl_id: LINK_ID, coinbase: { protocolVersion: 'v1', usageCount: 0, maxUsage: 1, preApprovalExpiry: inMin(20), settled: false } };
   await withHttp([['/invoice-status', () => json(status)], [`/payments/${ID}`, () => json(payment)]], async () => {
-    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm']));
+    const reviewedPlan = (await capture(() => runResume([ID]))).payload.planId;
+    const { payload, exitCode } = await capture(() => runResume([ID, '--confirm', '--confirm-plan', reviewedPlan]));
     assert.equal(exitCode, 0, JSON.stringify(payload));
     const mins = Number(String(payload.expiry.expiresIn).replace('m', ''));
     assert.ok(mins <= 20, `countdown ${payload.expiry.expiresIn} must not exceed the Coinbase link`);
@@ -1002,10 +1004,13 @@ test('create: re-confirming a reused native order never extends a recorded price
       ['/invoice-status', () => json(invoiceStatusBody())],
     ],
     async () => {
-      assert.equal((await capture(() => runCreateOrder([...createArgs(), '--confirm']))).exitCode, 0);
+      const reviewedPlan = (await capture(() => runCreateOrder(createArgs()))).payload.confirmation.planId;
+      const confirmed = await capture(() => runCreateOrder([...createArgs(), '--confirm', '--confirm-plan', reviewedPlan]));
+      assert.equal(confirmed.exitCode, 0);
       // The backend now reports a later lock for the same order.
       payment = nativePayment({ quoteExpiresAt: inMin(90) });
-      const again = await capture(() => runCreateOrder([...createArgs(), '--confirm']));
+      const updatedPlan = (await capture(() => runCreateOrder(createArgs()))).payload.confirmation.planId;
+      const again = await capture(() => runCreateOrder([...createArgs(), '--confirm', '--confirm-plan', updatedPlan]));
       assert.equal(again.exitCode, 0, JSON.stringify(again.payload));
       const want = new Date(early).toISOString();
       assert.equal(again.payload.deposit.quoteExpiresAt, want);

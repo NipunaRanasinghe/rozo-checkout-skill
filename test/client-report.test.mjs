@@ -168,7 +168,7 @@ function runPay(extraEnv, extraArgs = []) {
   return new Promise((resolve) => {
     execFile(
       process.execPath,
-      ['--import', PRELOAD, CLI, ...(extraArgs.length && extraArgs[0] === 'x402' ? extraArgs : ['pay', 'https://payments.coinbase.com/payment-links/pl_01reporttest', '--with', 'usdc-base', '--yes', '--json', ...extraArgs])],
+      ['--import', PRELOAD, CLI, ...(extraArgs.length && extraArgs[0] === 'x402' ? extraArgs : ['pay', 'https://payments.coinbase.com/payment-links/pl_01reporttest', '--with', 'usdc-base', '--json', ...extraArgs])],
       { cwd: home, env },
       (e, stdout, stderr) => {
         fs.rmSync(home, { recursive: true, force: true });

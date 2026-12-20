@@ -146,7 +146,7 @@ test('pay: flags', () => {
     '--with',
     'usdc-base',
     '--send',
-    '--yes',
+    '--yes', '--confirm-plan', 'plan_' + 'a'.repeat(43),
     '--json',
     '--no-watch',
     '--timeout',
@@ -165,7 +165,7 @@ test('pay: flags', () => {
 });
 
 test('pay: --flag=value form and short flags', () => {
-  const r = parseCliArgs(['pay', 'pl_01ABC', '--with=usdt-bnb', '-y', '-j']);
+  const r = parseCliArgs(['pay', 'pl_01ABC', '--with=usdt-bnb', '-y', '--confirm-plan', 'plan_' + 'a'.repeat(43), '-j']);
   assert.deepEqual(r.source, { chainId: '56', tokenSymbol: 'USDT' });
   assert.equal(r.yes, true);
   assert.equal(r.json, true);

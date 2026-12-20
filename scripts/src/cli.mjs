@@ -510,7 +510,7 @@ async function cmdResume(opts) {
       go = await askYesNo(`  ${bold('Show the deposit details to pay this now?')} [y/N] `);
     }
     if (go) {
-      const second = await step(runResume, [opts.target, '--confirm', '--confirm-plan', payload.planId]);
+      const second = await step(runResume, [opts.target, '--confirm', '--confirm-plan', opts.confirmPlan ?? payload.planId]);
       payload = second.payload;
       exitCode = second.exitCode;
     }
@@ -539,7 +539,7 @@ async function cmdResume(opts) {
     out(dim(`  Then: rozo-checkout status ${payload.rozoPaymentId} --watch`));
     out();
   } else {
-    out(dim('  Deposit details withheld. Open the pay page above, or re-run with --yes.'));
+    out(dim(`  Deposit details withheld. Open the pay page above, or after approval re-run with --yes --confirm-plan ${payload.planId}.`));
     out();
   }
   return exitCode;
@@ -845,16 +845,13 @@ async function cmdPay(opts) {
 
   // --- 2. binding confirmation -------------------------------------------
   if (!opts.yes) {
-    if (!process.stdin.isTTY) {
-      const payload = formatFailure({
+    if (opts.json || !process.stdin.isTTY) {
+      attemptTrace.skip = true;
+      if (opts.json) printJson({ success: false, order: p, error: {
         code: 'CONFIRMATION_REQUIRED',
-        message:
-          'Not running on a terminal, so the payment cannot be confirmed interactively. ' +
-          'Re-run with --yes once you have reviewed the amount and destination.',
-      });
-      noteFailure(payload);
-      if (opts.json) printJson(payload);
-      else printError(payload);
+        message: 'Unpaid preview. After approval repeat with --yes --confirm-plan <order.confirmation.planId>.',
+      } });
+      else err('After approval repeat with --yes --confirm-plan ' + p.confirmation.planId);
       return EXIT_ERROR;
     }
     const ok = await askYesNo(`  ${bold('Pay this?')} [y/N] `);
@@ -868,7 +865,7 @@ async function cmdPay(opts) {
 
   // --- 3. confirm phase: releases the full deposit block -------------------
   if (!opts.json) out(dim('  Confirming and releasing the deposit details… (no money moves yet)'));
-  const confirmed = await step(createFlow, [...baseArgs, '--confirm', '--confirm-plan', p.confirmation.planId]);
+  const confirmed = await step(createFlow, [...baseArgs, '--confirm', '--confirm-plan', opts.confirmPlan ?? p.confirmation.planId]);
   if (!confirmed.payload.success) {
     if (opts.json) printJson(confirmed.payload);
     else {
