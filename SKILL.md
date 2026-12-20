@@ -289,7 +289,9 @@ working), `RATE_LIMITED`, `GIFT_NOT_AVAILABLE`.
 ## OpenRouter top-up — when there is no link yet
 
 With a Coinbase payment link or payment session from OpenRouter, quote it
-and verify the invoice below. After confirmation, create a ROZO payment order.
+and verify the invoice below. Stop there for a quote-only request. If asked
+to pay, prepare or reuse an unpaid ROZO order. Follow the spending authorization
+rules before confirming deposit instructions or sending funds.
 For credit refunds, refer the user to [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
 
 If the user needs a link, use one of these paths:
