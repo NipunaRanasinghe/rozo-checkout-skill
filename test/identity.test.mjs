@@ -204,3 +204,15 @@ test('create-invoice carries install_id + account_hash and never the raw key', a
     assert.ok(!fs.readFileSync(prefsPath(), 'utf8').includes(FAKE_KEY));
   });
 });
+
+test('channel selection alone never creates or sends an installation identifier', async () => {
+  await withTempHome(() => {
+    for (const utmSource of ['openclaw', 'openclaw-first-touch']) {
+      assert.deepEqual(buildAttribution({ utmSource }), { client: ATTRIBUTION_CLIENT, utm_source: utmSource });
+      assert.equal(fs.existsSync(prefsPath()), false);
+    }
+    getOrCreateInstallId();
+    process.env.ROZO_CHECKOUT_UTM_SOURCE = 'openclaw';
+    assert.equal(buildAttribution().install_id, undefined);
+  });
+});

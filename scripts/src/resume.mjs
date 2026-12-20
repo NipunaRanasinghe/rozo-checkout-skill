@@ -343,7 +343,7 @@ async function main(argv) {
     },
     note: confirmed
       ? 'Send exactly once, exactly this amount, on this chain. Then: rozo-checkout status <id> --watch'
-      : 'Deposit address withheld. Confirm the chain, token and amount with the payer, then re-run with --confirm, or open paymentLink.',
+      : 'Deposit address withheld. Confirm the chain, token and amount with the payer, then re-run with --confirm --confirm-plan <planId>, or open paymentLink.',
   });
 }
 

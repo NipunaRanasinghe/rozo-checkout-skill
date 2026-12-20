@@ -3,7 +3,7 @@
  * create-order.js — steps 4-6 of the flow.
  *
  *   node scripts/dist/create-order.js --url "<coinbase link>" --chain 900 --token USDT
- *   node scripts/dist/create-order.js --url "<coinbase link>" --chain 900 --token USDT --confirm
+ *   node scripts/dist/create-order.js --url "<coinbase link>" --chain 900 --token USDT --confirm --confirm-plan <planId>
  *
  * TWO-PHASE BY DESIGN (PLAN §3 step 6b). Without `--confirm` the full deposit
  * address, memo and BOLT11 are WITHHELD: the caller gets the masked summary
@@ -620,7 +620,7 @@ async function main(argv) {
         ? 'Confirmation recorded. The send scripts will verify it against the live deposit data.'
         : 'BINDING CONFIRMATION POINT. Present chain, token, exact amount, the masked address, ' +
           'the memo requirement, both expiries and the reused flag, and get an explicit yes. ' +
-          'Then re-run this command with --confirm to release the full deposit details.',
+          'Then re-run this command with --confirm --confirm-plan <planId> to release the full deposit details.',
       warnings: [
         'Wrong token, wrong network, or wrong amount is usually unrecoverable.',
         memoRequirement,
@@ -650,7 +650,7 @@ async function main(argv) {
                   : 'not available for this chain — pay from a wallet (Mode A)',
         }
       : {
-          confirm: 'Re-run this exact command with --confirm once the user has said yes.',
+          confirm: 'Re-run this exact command with --confirm --confirm-plan <planId> once the user has said yes.',
         },
   });
 }

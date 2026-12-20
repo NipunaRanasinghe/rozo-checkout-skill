@@ -311,7 +311,7 @@ test('create: a create response that charges more than the quote is refused, dep
     ],
     async () => {
       const { payload, exitCode } = await capture(() =>
-        runCreateOrder(['--url', LINK, '--chain', '900', '--token', 'USDT', '--confirm']),
+        runCreateOrder(['--url', LINK, '--chain', '900', '--token', 'USDT', '--confirm', '--confirm-plan', 'plan_' + 'a'.repeat(43)]),
       );
       assert.equal(exitCode, 1);
       assert.equal(payload.step, 'verify-create');

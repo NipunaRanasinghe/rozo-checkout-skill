@@ -13,7 +13,10 @@ const installId = () => id;
 
 test('only explicit opt-in sources attach anonymous quote identity', () => {
   for (const utmSource of ['openclaw', 'openclaw-first-touch']) {
-    assert.deepEqual(buildOpenClawQuoteAttribution({ utmSource, env: {}, installId }),
+    let reads = 0;
+    assert.equal(buildOpenClawQuoteAttribution({ utmSource, env: {}, installId: () => { reads++; return id; } }), undefined);
+    assert.equal(reads, 0);
+    assert.deepEqual(buildOpenClawQuoteAttribution({ utmSource, env: { ROZO_CHECKOUT_ANON_ID: 'on' }, installId }),
       { utm_source: utmSource, install_id: id });
   }
   for (const utmSource of [undefined, 'skill', 'youtube', 'clawhub', 'bad']) {
@@ -85,11 +88,13 @@ test('quote wrapper uses explicit flag from CLI parser, leaving generic env labe
   const old = { ...process.env };
   const prev = globalThis.fetch;
   let body;
+  const paths = [];
   try {
     process.env.ROZO_CHECKOUT_STATE_DIR = path.join(root, 'state');
     process.env.ROZO_CHECKOUT_ANON_ID = 'on';
     process.env.ROZO_CHECKOUT_UTM_SOURCE = 'youtube';
     globalThis.fetch = async (_url, opts) => {
+      paths.push(new URL(_url).pathname);
       body = JSON.parse(opts.body);
       return new Response(JSON.stringify({
         linkId: 'paymentSession_mock_openclaw', merchant: 'OpenRouter, Inc',
@@ -98,6 +103,8 @@ test('quote wrapper uses explicit flag from CLI parser, leaving generic env labe
     };
     const opts = parseCliArgs(['quote', 'paymentSession_mock_openclaw', '--utm-source', 'openclaw']);
     await capture(() => runQuote(['--url', opts.target, '--utm-source', opts.utmSource]));
+    assert.equal(paths.length, 1);
+    assert.match(paths[0], /\/quote-invoice$/);
     assert.equal(body.attribution.utm_source, 'openclaw');
     assert.match(body.attribution.install_id, /^[0-9a-f-]{36}$/);
     await capture(() => runQuote(['--url', opts.target, '--utm-source', 'youtube']));
