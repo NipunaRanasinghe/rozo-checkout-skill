@@ -1,5 +1,7 @@
 # rozo-checkout
 
+[![Emerging in Awesome AI Agents](https://img.shields.io/badge/Emerging_in-Awesome_AI_Agents-0969da)](https://nipunaranasinghe.github.io/awesome-ai-agents/#emerging?q=ROZO%20Checkout)
+
 **English** | [简体中文](docs/README.zh.md) | [日本語](docs/README.ja.md) | [Español](docs/README.es.md)
 
 ### Pay OpenRouter with USDC, USDT, ETH, BNB, POL, SOL or BTC over Lightning
